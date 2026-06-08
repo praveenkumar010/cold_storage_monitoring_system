@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cold Storage Login</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login-page">
+    <main class="login-panel">
+        <h1>Cold Storage Monitoring</h1>
+        <form method="post" action="/login">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" required>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" required>
+            <button type="submit">Login</button>
+            {% if login_error %}
+            <p class="alert error">{{ login_error }}</p>
+            {% endif %}
+        </form>
+
+        <p class="register-toggle-row">
+            New User?
+            <button class="link-button" id="registerToggle" type="button" aria-expanded="false" aria-controls="registerSection">
+                Register Here
+            </button>
+        </p>
+
+        <section class="register-section{% if register_error or success %} is-visible{% endif %}" id="registerSection">
+            {% if success %}
+            <p class="alert success" id="registerSuccess">Registration Successful.<br>Please Login.</p>
+            {% else %}
+            <p class="alert success is-hidden" id="registerSuccess"></p>
+            {% endif %}
+            {% if register_error %}
+            <p class="alert error" id="registerError">{{ register_error }}</p>
+            {% else %}
+            <p class="alert error is-hidden" id="registerError"></p>
+            {% endif %}
+            <form method="post" action="/register">
+                <label for="register_username">Username</label>
+                <input id="register_username" name="register_username" type="text" value="{{ register_username }}">
+
+                <label for="register_password">Password</label>
+                <input id="register_password" name="register_password" type="password">
+
+                <label for="confirm_password">Confirm Password</label>
+                <input id="confirm_password" name="confirm_password" type="password">
+
+                <button type="submit">Register</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const toggleButton = document.getElementById("registerToggle");
+        const registerSection = document.getElementById("registerSection");
+        const registerForm = registerSection.querySelector("form");
+        const registerError = document.getElementById("registerError");
+        const registerSuccess = document.getElementById("registerSuccess");
+        const registerUsername = document.getElementById("register_username");
+        const registerPassword = document.getElementById("register_password");
+        const confirmPassword = document.getElementById("confirm_password");
+
+        function setRegisterVisible(isVisible) {
+            registerSection.classList.toggle("is-visible", isVisible);
+            toggleButton.textContent = isVisible ? "Hide Registration" : "Register Here";
+            toggleButton.setAttribute("aria-expanded", String(isVisible));
+        }
+
+        function showRegisterMessage(element, message) {
+            element.innerHTML = message;
+            element.classList.remove("is-hidden");
+        }
+
+        function hideRegisterMessages() {
+            registerError.classList.add("is-hidden");
+            registerSuccess.classList.add("is-hidden");
+            registerError.textContent = "";
+            registerSuccess.textContent = "";
+        }
+
+        setRegisterVisible(registerSection.classList.contains("is-visible"));
+
+        toggleButton.addEventListener("click", () => {
+            setRegisterVisible(!registerSection.classList.contains("is-visible"));
+        });
+
+        registerForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            hideRegisterMessages();
+
+            const response = await fetch("/register", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    username: registerUsername.value,
+                    password: registerPassword.value,
+                    confirm_password: confirmPassword.value,
+                }),
+            });
+
+            if (!response.ok) {
+                const payload = await response.json();
+                showRegisterMessage(registerError, payload.detail || "Registration failed");
+                setRegisterVisible(true);
+                return;
+            }
+
+            showRegisterMessage(registerSuccess, "Registration Successful.<br>Please Login.");
+            registerForm.reset();
+            window.setTimeout(() => {
+                setRegisterVisible(false);
+                hideRegisterMessages();
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

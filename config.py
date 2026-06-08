@@ -1,0 +1,11 @@
+ADMIN_USERNAME = "admin"
+ADMIN_PASSWORD = "admin123"
+
+DATABASE_URL = "sqlite:///./cold_storage.db"
+
+TEMP_MIN = 2.0
+TEMP_MAX = 8.0
+HUMIDITY_MIN = 40.0
+HUMIDITY_MAX = 60.0
+
+SENSOR_INTERVAL_SECONDS = 5

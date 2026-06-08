@@ -1,0 +1,49 @@
+<section class="chart-grid">
+    
+    <article class="chart-panel">
+        <h2>Storage Unit Alert Counts</h2>
+        <canvas id="unitAlerts"></canvas>
+        <table>
+            <tr><th>Storage Unit</th><th>Alert Count</th></tr>
+            {% for row in problem_units %}
+            <tr><td>{{ row.storage_unit }}</td><td>{{ row.alert_count }}</td></tr>
+            {% endfor %}
+        </table>
+    </article>
+    <article class="chart-panel">
+        <h2>Alert Type Distribution</h2>
+        <canvas id="alertTypes"></canvas>
+        <table>
+            <tr><th>Alert Type</th><th>Count</th></tr>
+            {% for row in alert_distribution %}
+            <tr><td>{{ row.alert_type }}</td><td>{{ row.count }}</td></tr>
+            {% endfor %}
+        </table>
+    </article>
+</section>
+
+<script>
+
+const problemUnits = {{ problem_units | tojson }};
+const alertDistribution = {{ alert_distribution | tojson }};
+
+
+
+new Chart(document.getElementById("unitAlerts"), {
+    type: "bar",
+    data: {
+        labels: problemUnits.map(item => item.storage_unit),
+        datasets: [{ label: "Alerts", data: problemUnits.map(item => item.alert_count), backgroundColor: "#dc2626" }]
+    }
+});
+
+new Chart(document.getElementById("alertTypes"), {
+    type: "pie",
+    data: {
+        labels: alertDistribution.map(item => item.alert_type),
+        datasets: [{ data: alertDistribution.map(item => item.count), backgroundColor: ["#ef4444", "#f59e0b", "#0f766e"] }]
+    }
+});
+
+
+</script>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <h1>{{ title }}</h1>
+        <nav>
+            <a href="/logout">Logout</a>
+        </nav>
+    </header>
+    <main class="dashboard">
+        <section class="metrics">
+            <article><span>Total Users</span><strong>{{ summary.total_users }}</strong></article>
+            <article><span>Total Warehouses</span><strong>{{ summary.total_warehouses }}</strong></article>
+            <article><span>Total Storage Units</span><strong>{{ summary.total_storage_units }}</strong></article>
+            <article><span>Total Telemetry Records</span><strong>{{ summary.total_telemetry_records }}</strong></article>
+            <article><span>Total Alerts</span><strong>{{ summary.total_alerts }}</strong></article>
+        </section>
+
+        <section class="insights">
+            <article><span>Most Problematic Storage Unit</span><strong>{{ insights.most_problematic_storage_unit }}</strong></article>
+            <article><span>Most Common Alert Type</span><strong>{{ insights.most_common_alert_type }}</strong></article>
+        </section>
+        <section class="management-panel">
+    <h2>All Users</h2>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for user in users %}
+    <tr>
+        <td>{{ user.id }}</td>
+        <td>{{ user.username }}</td>
+        <td>
+            {% if user.username != "admin" %}
+            <form method="post" action="/admin/users/{{ user.id }}/delete">
+                <button type="submit">Delete</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+</section>
+
+<section class="management-panel">
+    <h2>All Warehouses</h2>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Warehouse</th>
+        <th>Location</th>
+        <th>Owner</th>
+        <th>Action</th>
+    </tr>
+
+    {% for warehouse in warehouses %}
+    <tr>
+        <td>{{ warehouse.id }}</td>
+        <td>{{ warehouse.name }}</td>
+        <td>{{ warehouse.location }}</td>
+        <td>{{ warehouse.owner.username }}</td>
+       <td>
+            <form method="post" action="/admin/warehouses/{{ warehouse.id }}/update">
+                <input type="text" name="name" value="{{ warehouse.name }}">
+                <input type="text" name="location" value="{{ warehouse.location }}">
+                <button type="submit">Update</button>
+            </form>
+
+            <form method="post" action="/admin/warehouses/{{ warehouse.id }}/delete">
+                <button type="submit">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+</section>
+
+<section class="management-panel">
+    <h2>All Storage Units</h2>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Storage Unit</th>
+        <th>Warehouse ID</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for unit in storage_units %}
+    <tr>
+        <td>{{ unit.id }}</td>
+        <td>{{ unit.unit_name }}</td>
+        <td>{{ unit.warehouse_id }}</td>
+        <td>
+            <form method="post" action="/admin/storage-units/{{ unit.id }}/update">
+                <input type="text" name="unit_name" value="{{ unit.unit_name }}">
+                <button type="submit">Update</button>
+            </form>
+
+            <form method="post" action="/admin/storage-units/{{ unit.id }}/delete">
+                <button type="submit">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+</section>
+    <section class="management-panel">
+    <h2>Recent Alerts</h2>
+
+    <table>
+        <tr>
+            <th>Storage Unit</th>
+            <th>Type</th>
+            <th>Severity</th>
+            <th>Message</th>
+            <th>Time</th>
+        </tr>
+
+        {% for alert in recent_alerts %}
+        <tr>
+            <td>{{ alert.storage_unit.unit_name }}</td>
+            <td>{{ alert.alert_type }}</td>
+            <td>{{ alert.severity }}</td>
+            <td>{{ alert.message }}</td>
+            <td>{{ alert.timestamp }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+
+        {% include "charts.html" %}
+    </main>
+</body>
+</html>
